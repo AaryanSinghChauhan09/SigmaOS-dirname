@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-dirname"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "dirname(1)-compatible last-component stripper"
+upstream = []
+
+[contract]
+provides = ["dirname"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "integration tests green"
+next_milestone = "Maintained"

@@ -30,8 +30,12 @@ fn usage_full(p: &[u8]) -> Vec<u8> {
     v.extend_from_slice(b" dir1/str dir2/str  -> \"dir1\" followed by \"dir2\"\n  ");
     v.extend_from_slice(p);
     v.extend_from_slice(b" stdio.h            -> \".\"\n\n");
+    v.extend_from_slice(b"GNU coreutils online help: <https://www.gnu.org/software/coreutils/>\n");
+    if !lc_messages_is_en() {
+        v.extend_from_slice(TRANSLATION_BUGS_LINE);
+    }
     v.extend_from_slice(
-        b"GNU coreutils online help: <https://www.gnu.org/software/coreutils/>\nFull documentation <https://www.gnu.org/software/coreutils/dirname>\nor available locally via: info '(coreutils) dirname invocation'\n",
+        b"Full documentation <https://www.gnu.org/software/coreutils/dirname>\nor available locally via: info '(coreutils) dirname invocation'\n",
     );
     v
 }
@@ -150,6 +154,59 @@ fn resolve_long(name: &[u8], has_eq: bool, raw: &[u8]) -> Result<LongOpt, Vec<u8
         LongOpt::Help => LongOpt::Help,
         LongOpt::Version => LongOpt::Version,
     })
+}
+
+const TRANSLATION_BUGS_LINE: &[u8] =
+    b"Report any translation bugs to <https://translationproject.org/team/>\n";
+
+/// Whether the resolved LC_MESSAGES locale name starts with "en_", which
+/// suppresses the translation-bugs line in GNU --help output
+/// (coreutils emit_ancillary_info). LC_ALL > LC_MESSAGES > LANG; an
+/// "en_*" locale that is not installed resolves to "C" instead.
+fn lc_messages_is_en() -> bool {
+    let candidate = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .find(|v| !v.is_empty())
+        .map(|v| v.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "C".to_string());
+    candidate.starts_with("en_") && locale_installed(&candidate)
+}
+
+fn locale_installed(name: &str) -> bool {
+    use std::sync::OnceLock;
+    static LIST: OnceLock<Vec<String>> = OnceLock::new();
+    let list = LIST.get_or_init(|| {
+        std::process::Command::new("locale")
+            .arg("-a")
+            .output()
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    let want = split_locale(name);
+    list.iter()
+        .map(|e| split_locale(e.trim()))
+        .any(|(l, c)| l == want.0 && c == want.1)
+}
+
+fn split_locale(name: &str) -> (String, String) {
+    match name.split_once('.') {
+        Some((l, c)) => (l.to_string(), normalize_codeset(c)),
+        None => (name.to_string(), String::new()),
+    }
+}
+
+fn normalize_codeset(codeset: &str) -> String {
+    codeset
+        .chars()
+        .filter(|ch| ch.is_ascii_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
 }
 
 fn main() -> ExitCode {

@@ -24,3 +24,7 @@ cargo fmt --check
 ## Component notes
 
 - dirname(1)-compatible last-component stripper
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-dirname-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.

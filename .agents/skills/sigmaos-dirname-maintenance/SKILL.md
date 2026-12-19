@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dirname-maintenance
-description: Maintain SigmaOS-dirname (system): dirname(1)-compatible last-component stripper
+description: "Maintain SigmaOS-dirname (system): dirname(1)-compatible last-component stripper"
 ---
 
 # SigmaOS-dirname Maintenance & Parity Skill

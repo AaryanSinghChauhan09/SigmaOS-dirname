@@ -4,7 +4,7 @@ dirname(1)-compatible last-component stripper
 
 ## Overview
 
-`SigmaOS-dirname` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-dirname` — dirname(1)-compatible last-component stripper. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

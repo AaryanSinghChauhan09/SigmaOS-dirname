@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  dirname
+- Provides:  `dirname`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
